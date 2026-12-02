@@ -22,7 +22,7 @@ env:
   # ---- EDIT THESE ----
   EXTENSION_DIR: dist                    # folder containing manifest.json (vite build output)
   APP_NAME: Calmdown                     # no spaces keeps things simple
-  BUNDLE_ID: com.subhojitsinha.calmdown    # any unique reverse-DNS id
+  BUNDLE_ID: com.subhojitsinha.Calmdown   # any unique reverse-DNS id
   # --------------------
 
 jobs:
