@@ -3,6 +3,10 @@ coverage/
 *.tsbuildinfo
 *.log
 
+# Build output (CI builds it) and the local Safari app
+dist/
+mac/
+
 # Packed extension builds and the private signing key
 *.zip
 *.crx

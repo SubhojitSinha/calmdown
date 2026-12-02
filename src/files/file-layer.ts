@@ -83,7 +83,11 @@ export function stampOf(file: { lastModified: number; size: number }): string {
 }
 
 export async function loadFile(handle: FileSystemFileHandle): Promise<LoadedFile> {
-  const file = await handle.getFile();
+  return parseFile(await handle.getFile());
+}
+
+/** Reads a File with no handle behind it (Safari: input picker, drop). */
+export async function parseFile(file: File): Promise<LoadedFile> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const bom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
   const content = bom ? bytes.subarray(3) : bytes;

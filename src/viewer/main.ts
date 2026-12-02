@@ -5,6 +5,7 @@ import {
   ensureReadPermission,
   hasWritePermission,
   loadFile,
+  parseFile,
   currentStamp,
   detectEol,
   pickFile,
@@ -146,6 +147,8 @@ const els = {
 };
 
 let settings: Settings;
+/** Safari has no File System Access API: files are read-only there, and folders cannot be opened. */
+const hasFsApi = 'showOpenFilePicker' in window;
 /** A local file has a handle and can be edited; an online file has only its URL and is read-only. */
 let current: { handle: FileSystemFileHandle | null; url?: string; loaded: LoadedFile } | null = null;
 let stopSpy: () => void = () => {};
@@ -243,8 +246,8 @@ function show(loaded: LoadedFile, keepScroll: boolean, text = loaded.text): void
     ? ''
     : current?.handle
       ? 'This file is not valid UTF-8, so it is read-only.'
-      : 'Opened from a link or dropped onto a browser tab, so Chrome lets Calmdown read it but not save it. ' +
-        'To edit it or tick tasks, open it with Open file or Open folder.';
+      : 'Opened from a link or dropped onto a browser tab, so the browser lets Calmdown read it but not save it.' +
+        (hasFsApi ? ' To edit it or tick tasks, open it with Open file or Open folder.' : '');
   els.edit.disabled = !loaded.editable;
   els.edit.title = readOnlyWhy;
   els.readonly.hidden = loaded.editable;
@@ -730,7 +733,43 @@ function flushSave(): void {
   void saveCollapsed(fileKey, collapsed);
 }
 
+/** A picked or dropped File has no handle, so it is shown read-only (as an online file is). */
+async function openFile(file: File): Promise<void> {
+  if (editor?.isDirty() && !confirm('Discard your unsaved edits?')) return;
+  notice(null);
+  lostNoticeShown = false;
+  let loaded: LoadedFile;
+  try {
+    loaded = { ...(await parseFile(file)), editable: false };
+  } catch (e) {
+    notice(`Could not open the file: ${e instanceof Error ? e.message : String(e)}`);
+    return;
+  }
+  flushSave();
+  fileKey = `name:${file.name}`;
+  collapsed = await loadCollapsed(fileKey);
+  stopEdit();
+  current = { handle: null, loaded };
+  history.replaceState(null, '', location.pathname);
+  show(loaded, false);
+}
+
+const filePicker = document.createElement('input');
+filePicker.type = 'file';
+filePicker.accept = '.md,.markdown,.mdown,.mkd,.txt';
+filePicker.addEventListener('change', async () => {
+  const file = filePicker.files?.[0];
+  filePicker.value = '';
+  if (!file) return;
+  setMenu(false);
+  await openFile(file);
+});
+
 els.open.addEventListener('click', async () => {
+  if (!hasFsApi) {
+    filePicker.click();
+    return;
+  }
   try {
     await openHandle(await pickFile());
     setMenu(false);
@@ -774,9 +813,11 @@ document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', async (e) => {
   e.preventDefault();
   const item = e.dataTransfer?.items[0];
+  const dropped = e.dataTransfer?.files[0]; // read now: the data store is gone after an await
   const handle = await item?.getAsFileSystemHandle?.();
   if (handle && handle.kind === 'file') await openHandle(handle as FileSystemFileHandle);
   else if (handle && handle.kind === 'directory') await openFolder(handle as FileSystemDirectoryHandle);
+  else if (dropped && !hasFsApi) await openFile(dropped);
   else notice('Drop a single markdown file or a folder.');
 });
 
@@ -868,6 +909,10 @@ async function openFolderFile(path: string, find?: string): Promise<void> {
 }
 
 els.openFolder.addEventListener('click', async () => {
+  if (!hasFsApi) {
+    notice('This browser cannot open folders yet. Use Open file, or drop a markdown file here.');
+    return;
+  }
   try {
     const dir = await window.showDirectoryPicker({ mode: 'read' });
     setMenu(false);
