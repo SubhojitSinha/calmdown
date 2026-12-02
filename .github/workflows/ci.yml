@@ -1,0 +1,31 @@
+# Checks every pull request into main: types, tests and a production build.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:            # safari.yml runs this first and builds only if it passes
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
