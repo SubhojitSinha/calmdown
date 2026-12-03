@@ -1442,10 +1442,14 @@ els.qRead.addEventListener('click', () => {
 els.qReadStop.addEventListener('click', stopReading);
 els.ttsVoice.addEventListener('change', () => void update({ ttsVoice: els.ttsVoice.value }));
 els.ttsRate.addEventListener('input', () => void update({ ttsRate: Number(els.ttsRate.value) }));
-// Voices load in the background; the list fills when they arrive.
-speechSynthesis.addEventListener('voiceschanged', fillVoices);
-fillVoices();
-window.addEventListener('pagehide', () => speechSynthesis.cancel());
+// Voices load in the background; the list fills when they arrive. A browser without speech
+// (Safari in Lockdown Mode) hides Read aloud; a throw here would stop the script before the settings.
+if (typeof speechSynthesis === 'undefined') els.qRead.hidden = true;
+else {
+  speechSynthesis.addEventListener('voiceschanged', fillVoices);
+  fillVoices();
+  window.addEventListener('pagehide', () => speechSynthesis.cancel());
+}
 
 // Print / PDF: print styles are in style.css. Collapsed sections and the footnotes are opened
 // for the printout and closed again afterwards.
