@@ -366,6 +366,10 @@ async function openUrl(address: string): Promise<void> {
     notice('That is not a web or file address.');
     return;
   }
+  if (url.protocol === 'file:' && typeof chrome.extension?.isAllowedFileSchemeAccess !== 'function') {
+    notice('This browser cannot open file addresses. Use Open file instead.'); // Safari
+    return;
+  }
   // Ask for access before the first request: a fetch Chrome blocks would also be logged as an
   // error on the extension's Errors page.
   const allowed =
