@@ -4,12 +4,13 @@
 
 Calm, focused reading for Markdown.
 
-Calmdown is a Chrome extension that shows `.md` files as a clean, easy to read page. It works with local files, whole folders and online links. You get themes, a table of contents, focus mode, your own notes, task lists, diagrams and math. It is made for reading long plans, specs and technical docs.
+Calmdown is a Chrome extension (with a Safari version for the Mac) that shows `.md` files as a clean, easy to read page. It works with local files, whole folders and online links. You get themes, a table of contents, focus mode, your own notes, task lists, diagrams and math. It is made for reading long plans, specs and technical docs.
 
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Updating](#updating)
+- [Safari version](#safari-version)
 - [Usage](#usage)
 - [Privacy and permissions](#privacy-and-permissions)
 - [Troubleshooting](#troubleshooting)
@@ -17,6 +18,8 @@ Calmdown is a Chrome extension that shows `.md` files as a clean, easy to read p
 - [License](#license)
 
 ## Features
+
+Most features work in both Chrome and Safari. A few are Chrome only, see the [Safari feature table](#what-is-available).
 
 **Reading**
 - A table of contents on the side that follows you as you scroll. You can fold any section by its heading, and Calmdown remembers what you folded in each file.
@@ -47,45 +50,38 @@ Calmdown is a Chrome extension that shows `.md` files as a clean, easy to read p
 ## Requirements
 
 - **Google Chrome**, a recent version. Other Chromium browsers such as Edge and Brave should work the same way, but they are not tested.
-- **[Node.js](https://nodejs.org/) 20.19 or newer** (or 22.12 or newer), with npm. You only need this if you want to build Calmdown yourself.
-- **Git**, if you want to clone the code. You can download a ZIP instead.
+- **Safari 16.4 or newer on a Mac**, for the [Safari version](#safari-version).
+- **[Node.js](https://nodejs.org/) 20.19 or newer** (22.12 or newer to run the tests), with npm. You only need this if you want to build Calmdown yourself.
+- **Git**, if you want to clone the code.
 
 ## Installation
 
-Calmdown is not on the Chrome Web Store yet, so you add it to Chrome yourself. It takes a couple of minutes. A ready to use copy is included in the `dist` folder, so you don't need Node or a build step.
+Calmdown is not on the Chrome Web Store yet, so you add it to Chrome yourself. It takes a couple of minutes.
 
-### 1. Get the code
+### 1. Download Calmdown
 
-With Git:
+Ready-made builds are published automatically on the **[Releases page](https://github.com/SubhojitSinha/calmdown/releases/latest)** every time the code is updated. You don't need Node or a build step.
 
-```bash
-git clone https://github.com/SubhojitSinha/calmdown.git
-```
+1. Open the [Releases page](https://github.com/SubhojitSinha/calmdown/releases/latest) and scroll down to **Assets**.
+2. Download the zip you need:
 
-Without Git: open the [repository page](https://github.com/SubhojitSinha/calmdown), click **Code**, then **Download ZIP**, and unzip it. Keep the unzipped folder in a place where it will stay, because Chrome loads the extension from it every time it starts.
+   | File | For |
+   | --- | --- |
+   | `Calmdown-chrome.zip` | Chrome (and other Chromium browsers) |
+   | `Calmdown-safari.zip` | Safari on a Mac, see [Safari version](#safari-version) |
 
-### 2. Build it (optional)
+3. Unzip it. For Chrome, keep the unzipped folder in a place where it will stay, because Chrome loads the extension from it every time it starts.
 
-Skip this step to use the ready to use `dist` folder. If you prefer to build it yourself, open a terminal in the project folder and run:
+The release named **Latest build** is replaced on every update, so it always holds the newest version. To build it yourself instead, see [Build from source](#build-from-source).
 
-```bash
-npm install
-```
-
-```bash
-npm run build
-```
-
-This creates the `dist` folder again. You can check your Node version with `node -v`.
-
-### 3. Add it to Chrome
+### 2. Add it to Chrome
 
 1. Type `chrome://extensions` in the address bar and press Enter.
 2. Turn on **Developer mode** (top right).
-3. Click **Load unpacked** and choose the `dist` folder inside the project folder.
+3. Click **Load unpacked** and choose the unzipped Calmdown folder, the one that directly contains `manifest.json`.
 4. Optional: click the puzzle piece icon in the toolbar and pin **Calmdown** so it is always visible.
 
-### 4. Allow local file links (optional)
+### 3. Allow local file links (optional, Chrome only)
 
 To open `.md` files from `file://` links, or by dropping them onto a normal browser tab:
 
@@ -94,17 +90,68 @@ To open `.md` files from `file://` links, or by dropping them onto a normal brow
 
 You don't need this for files you open from the Calmdown menu.
 
-## Updating
+### Build from source
 
-Get the latest code:
+The built files are not stored in the repository. To build them yourself:
 
 ```bash
-git pull
+git clone https://github.com/SubhojitSinha/calmdown.git
+cd calmdown
+npm install
+npm run build
 ```
 
-If you build it yourself, run `npm install` and `npm run build` again. Then click the reload button on the Calmdown card in `chrome://extensions`. Your settings and recent files are kept.
+This creates a `dist` folder. In step 2 above, choose that `dist` folder. You can check your Node version with `node -v`.
 
-If you downloaded a ZIP, replace the files in your old folder with the ones from the new ZIP, then click reload. If you put the new copy in a different folder instead, remove the old extension and load the new `dist` folder. Your settings will start fresh in that case.
+## Updating
+
+Download the newest `Calmdown-chrome.zip` from the [Releases page](https://github.com/SubhojitSinha/calmdown/releases/latest). Unzip it over your old folder (replace the files), then click the reload button on the Calmdown card in `chrome://extensions`. Your settings and recent files are kept. If you unzip it to a different folder instead, remove the old extension and load the new folder. Your settings will start fresh in that case.
+
+If you build it yourself, run `git pull`, then `npm install` and `npm run build`, and click reload.
+
+## Safari version
+
+Calmdown also comes as a Safari extension for the Mac, built from the same code. Safari does not let extensions do some things Chrome can, so a few features are missing. They are listed below. The Safari version is new and has had less testing than the Chrome one.
+
+### What is available
+
+| Feature | Chrome | Safari |
+| --- | :---: | :---: |
+| Table of contents, folding sections | Yes | Yes |
+| Themes, your own themes, text style | Yes | Yes |
+| Focus mode, reading progress, bottom bar | Yes | Yes |
+| Code colouring, math, diagrams, tables, footnote previews | Yes | Yes |
+| Print or save as PDF | Yes | Yes |
+| Read aloud | Yes | Yes (see note 1) |
+| Open a single file (menu or drag and drop) | Yes, can be edited | Yes, **read-only** |
+| Open a whole folder (file list, search, quick switcher) | Yes | **No** |
+| Recent files list | Files and links | Links only |
+| Edit a file, autosave, save | Yes | **No** |
+| Add and remove footnotes | Yes | **No** |
+| Tick task boxes (saved into the file) | Yes | **No** |
+| Open an online `.md` address you type or paste | Yes | Yes (see note 2) |
+| `.md` web links open in Calmdown by themselves | Yes | Limited (see note 2) |
+| Local `file://` links open in Calmdown | Yes | **No** |
+
+Features marked **No** are hidden in Safari, or show a short message saying they are available in the Chrome extension only. Safari does not let an extension save changes to a file you picked, and it has no folder picker, which is why editing, footnotes, task boxes and folders are missing.
+
+1. Voices come from your Mac. If Safari turns speech off (for example in Lockdown Mode), the Read aloud button is hidden.
+2. Safari asks you to allow Calmdown on each website. You can manage this in Safari Settings, under Extensions and Websites. Redirecting `.md` links automatically may need "Always Allow on Every Website".
+
+### Install on a Mac
+
+1. Download `Calmdown-safari.zip` from the [Releases page](https://github.com/SubhojitSinha/calmdown/releases/latest) and unzip it. You get `Calmdown.app`. Move it to your Applications folder.
+2. The app is not signed with an Apple Developer certificate, so macOS blocks it the first time with "Apple could not verify Calmdown.app is free of malware". Allow it in one of two ways:
+   - In Terminal: `xattr -dr com.apple.quarantine /Applications/Calmdown.app`
+   - Or open **System Settings > Privacy & Security** and click **Open Anyway**.
+3. Open `Calmdown.app` once. This registers the extension with Safari. You can close it afterwards.
+4. In Safari, open **Settings > Advanced** and turn on **Show features for web developers**. Then choose **Develop > Allow Unsigned Extensions** and enter your password. Safari turns this off every time it quits, so repeat this step after you restart Safari.
+5. Go to **Safari > Settings > Extensions**, tick **Calmdown**, and allow it on websites when asked.
+6. Click the Calmdown button in the toolbar, then use **Open file** from the menu.
+
+If the settings or buttons do not respond, try again with Lockdown Mode turned off for Safari, because it disables several web features.
+
+To update, download the new zip and replace `Calmdown.app`.
 
 ## Usage
 
@@ -146,14 +193,15 @@ Permissions Calmdown asks for:
 
 ## Troubleshooting
 
-- **Chrome says the manifest file is missing**: you chose the project folder. Choose the `dist` folder inside it.
-- **`npm install` or `npm run build` fails**: check `node -v`. You need Node 20.19 or newer. You can also skip building and use the ready to use `dist` folder.
-- **Local `.md` links or dropped files don't open in Calmdown**: turn on **Allow access to file URLs** (step 4 above).
+- **Chrome says the manifest file is missing**: you chose the wrong folder. Choose the unzipped Calmdown folder that directly contains `manifest.json` (or the `dist` folder if you built it yourself).
+- **`npm install` or `npm run build` fails**: check `node -v`. You need Node 20.19 or newer. You can also skip building and download `Calmdown-chrome.zip` from the Releases page.
+- **Local `.md` links or dropped files don't open in Calmdown**: turn on **Allow access to file URLs** (step 3 of Installation). This is Chrome only.
 - **An online file doesn't load**: allow access when Chrome asks. If you said no before, open the link again to see the prompt again.
 - **Changes don't show up after updating**: run `npm run build` again, reload the extension on `chrome://extensions`, then reload any open Calmdown tabs.
+- **Safari says the app cannot be opened, or the extension is missing**: see [Install on a Mac](#install-on-a-mac). The app must be opened once, and **Allow Unsigned Extensions** must be on in the Develop menu (it resets when Safari quits).
 - **Read aloud sounds robotic or there are few voices**: voices come from your computer. On a Mac you can add better ones in System Settings, under Accessibility, Spoken Content.
 - **No Stop button in focus mode**: focus mode hides the bottom bar. Press Esc to leave focus mode, then use Pause or Stop.
-- **Edit is greyed out**: you can edit local files opened from the Calmdown menu or dropped onto the Calmdown page. Online links and files opened from `file://` addresses are read-only. Hover over the **Read-only** label to see why.
+- **Edit is greyed out**: you can edit local files opened from the Calmdown menu or dropped onto the Calmdown page. Online links and files opened from `file://` addresses are read-only. Hover over the **Read-only** label to see why. In Safari, editing is not available.
 
 ## Development
 
@@ -179,7 +227,7 @@ test/            tests and sample files
 viewer.html      the main page layout
 ```
 
-The `dist` folder is kept in the repository so people can install without building. After any code change, run `npm run build` and commit `dist` along with it.
+The `dist` folder is not stored in the repository. On every push to `main`, GitHub Actions runs the type check, the tests and the build (`.github/workflows/ci.yml`). If they pass, `safari.yml` builds the Safari app and publishes `Calmdown-chrome.zip` and `Calmdown-safari.zip` to the **Latest build** release.
 
 Issues and pull requests are welcome. Please run `npm run typecheck` and `npm test` before you open a pull request.
 

@@ -149,6 +149,10 @@ const els = {
 let settings: Settings;
 /** Safari has no File System Access API: files are read-only there, and folders cannot be opened. */
 const hasFsApi = 'showOpenFilePicker' in window;
+if (!hasFsApi) {
+  els.edit.hidden = true; // editing and autosave cannot work without a way to save
+  els.autosave.closest<HTMLElement>('.menu-group')!.hidden = true;
+}
 /** A local file has a handle and can be edited; an online file has only its URL and is read-only. */
 let current: { handle: FileSystemFileHandle | null; url?: string; loaded: LoadedFile } | null = null;
 let stopSpy: () => void = () => {};
@@ -244,10 +248,12 @@ function show(loaded: LoadedFile, keepScroll: boolean, text = loaded.text): void
   // Why a file is read-only, shown on the header tag, the Edit item and the task boxes.
   const readOnlyWhy = loaded.editable
     ? ''
-    : current?.handle
-      ? 'This file is not valid UTF-8, so it is read-only.'
-      : 'Opened from a link or dropped onto a browser tab, so the browser lets Calmdown read it but not save it.' +
-        (hasFsApi ? ' To edit it or tick tasks, open it with Open file or Open folder.' : '');
+    : !hasFsApi
+      ? 'Editing, footnotes and ticking tasks are not available in the Safari version. They are available in the Chrome extension only.'
+      : current?.handle
+        ? 'This file is not valid UTF-8, so it is read-only.'
+        : 'Opened from a link or dropped onto a browser tab, so the browser lets Calmdown read it but not save it. ' +
+          'To edit it or tick tasks, open it with Open file or Open folder.';
   els.edit.disabled = !loaded.editable;
   els.edit.title = readOnlyWhy;
   els.readonly.hidden = loaded.editable;
@@ -914,7 +920,7 @@ async function openFolderFile(path: string, find?: string): Promise<void> {
 
 els.openFolder.addEventListener('click', async () => {
   if (!hasFsApi) {
-    notice('This browser cannot open folders yet. Use Open file, or drop a markdown file here.');
+    notice('Opening a folder is not available in the Safari version. It is available in the Chrome extension only. Use Open file, or drop a markdown file here.');
     return;
   }
   try {

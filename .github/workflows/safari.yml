@@ -1,6 +1,6 @@
 # .github/workflows/safari.yml
 # Builds a macOS Safari app from your Chrome extension on every push/merge to main.
-# Download the result from the run's "Artifacts" section.
+# The Chrome and Safari zips are published to the "latest" release (and attached to the run).
 
 name: Build Safari extension
 
@@ -30,6 +30,8 @@ jobs:
   build:
     needs: ci                 # only build the Safari app if CI passed
     runs-on: macos-latest
+    permissions:
+      contents: write         # needed to publish the release
     steps:
       - uses: actions/checkout@v4
 
@@ -46,6 +48,9 @@ jobs:
         run: |
           npm ci
           npm run build
+
+      - name: Zip Chrome extension
+        run: (cd "$EXTENSION_DIR" && zip -qr "../$APP_NAME-chrome.zip" .)
 
       - name: Package for Safari
         run: |
@@ -90,3 +95,16 @@ jobs:
         with:
           name: ${{ env.APP_NAME }}-safari
           path: ${{ env.APP_NAME }}-safari.zip
+
+      # A rolling "latest" release holds the newest Chrome and Safari builds, so they can be
+      # downloaded from the repo's Releases page. Only builds of main are published.
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest "$APP_NAME-chrome.zip" "$APP_NAME-safari.zip" \
+            --title "Latest build (${GITHUB_SHA::7})" \
+            --notes "Chrome: unzip and use Load unpacked. Safari: unzip the app, run it once, then enable the extension in Safari settings (the app is not notarized, so Safari needs Allow Unsigned Extensions turned on)." \
+            --target "$GITHUB_SHA" --latest
