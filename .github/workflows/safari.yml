@@ -7,16 +7,14 @@ name: Build Safari extension
 on:
   push:
     branches: [main]          # merges into main count as pushes
-    paths-ignore:
-      - 'mac/**'              # don't rebuild when only the mac/ folder changed
   workflow_dispatch:          # lets you run it manually from the Actions tab
 
 permissions:
-  contents: write             # needed to commit the build back into the repo
+  contents: read
 
 concurrency:
   group: safari-build
-  cancel-in-progress: true    # if you push twice quickly, only the latest build commits
+  cancel-in-progress: true    # if you push twice quickly, only the latest build runs
 
 env:
   # ---- EDIT THESE ----
@@ -92,18 +90,3 @@ jobs:
         with:
           name: ${{ env.APP_NAME }}-safari
           path: ${{ env.APP_NAME }}-safari.zip
-
-      - name: Save build to mac/ folder in the repo
-        run: |
-          mkdir -p mac
-          cp "$APP_NAME-safari.zip" mac/
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add -f mac/   # -f: *.zip is in .gitignore
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "Update Safari build (${GITHUB_SHA::7}) [skip ci]"
-            git pull --rebase origin "${GITHUB_REF_NAME}"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
